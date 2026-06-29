@@ -1,4 +1,5 @@
 using Api.Domain.Entities;
+using Api.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -18,17 +19,15 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
             .IsRequired()
             .HasMaxLength(100);
 
-        // Mapeo del Value Object 'Email' (Owned Entity)
-        builder.OwnsOne(u => u.Email, email =>
-        {
-            email.Property(e => e.Value)
-                .HasColumnName("Email")
-                .HasMaxLength(256)
-                .IsRequired();
+        // Mapeo directo usando el Value Converter generado por Vogen para Email
+        builder.Property(u => u.Email)
+            .HasConversion<Email.EfCoreValueConverter>()
+            .HasColumnName("Email")
+            .HasMaxLength(256)
+            .IsRequired();
 
-            // Configurar índice único para el Email
-            email.HasIndex(e => e.Value)
-                .IsUnique();
-        });
+        // Configurar índice único para el correo
+        builder.HasIndex(u => u.Email)
+            .IsUnique();
     }
 }

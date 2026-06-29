@@ -9,11 +9,11 @@ public class Usuario : Entity
     public string Apellido { get; private set; }
     public Email Email { get; private set; }
 
-    private Usuario() // Requerido por EF Core
+    private Usuario() // Para EF Core
     {
         Nombre = string.Empty;
         Apellido = string.Empty;
-        Email = null!;
+        // Dejamos que Email se inicialice por defecto sin usar la palabra clave 'default'
     }
 
     public Usuario(string nombre, string apellido, Email email)
@@ -26,7 +26,7 @@ public class Usuario : Entity
 
         Nombre = nombre;
         Apellido = apellido;
-        Email = email ?? throw new ArgumentNullException(nameof(email));
+        Email = email;
     }
 
     public void UpdateDetails(string nombre, string apellido)
@@ -43,6 +43,6 @@ public class Usuario : Entity
 
     public void UpdateEmail(Email email)
     {
-        Email = email ?? throw new ArgumentNullException(nameof(email));
+        Email = email;
     }
 }

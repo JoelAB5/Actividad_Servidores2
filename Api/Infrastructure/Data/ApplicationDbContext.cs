@@ -7,7 +7,6 @@ namespace Api.Infrastructure.Data;
 
 public class ApplicationDbContext : DbContext, IApplicationDbContext
 {
-    public DbSet<Product> Products => Set<Product>();
     public DbSet<Usuario> Usuarios => Set<Usuario>();
 
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)

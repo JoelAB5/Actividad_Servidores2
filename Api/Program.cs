@@ -33,11 +33,12 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// 5. Configurar base de datos automática al iniciar (SQLite)
+// 5. Configurar base de datos automática al iniciar y generar semillas (SQLite)
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     await context.Database.EnsureCreatedAsync();
+    await ApplicationDbContextSeed.SeedAsync(context);
 }
 
 // 6. Pipeline HTTP

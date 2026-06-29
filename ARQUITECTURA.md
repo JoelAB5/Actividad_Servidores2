@@ -18,13 +18,13 @@ El principio fundamental es la **Regla de Dependencia**: el código de las capas
 
 ### Rebanadas Verticales (Vertical Slices)
 En lugar de organizar la capa de **Aplicación** de forma horizontal (todos los validadores juntos, todos los DTOs juntos, todos los controladores juntos), nos organizamos por **Features (Funcionalidades)**.
-Cada feature (por ejemplo, `CreateProduct`, `GetProduct`) es una "rebanada" vertical que contiene todo lo necesario para cumplir con ese caso de uso específico:
+Cada feature (por ejemplo, `CreateUsuario`, `GetUsuario`) es una "rebanada" vertical que contiene todo lo necesario para cumplir con ese caso de uso específico:
 - El Command o Query.
 - El Handler (manejador).
 - El Validador (FluentValidation).
 - Las respuestas (DTOs) exclusivas de ese caso de uso.
 
-Esto maximiza la **cohesión** y minimiza el **acoplamiento**; si necesitas cambiar la lógica de creación de un producto, solo modificas la carpeta de esa Feature, sin riesgo de romper otras partes del sistema.
+Esto maximiza la **cohesión** y minimiza el **acoplamiento**; si necesitas cambiar la lógica de creación de un usuario, solo modificas la carpeta de esa Feature, sin riesgo de romper otras partes del sistema.
 
 ---
 
@@ -35,9 +35,9 @@ La estructura dentro del proyecto `Api` se organiza de la siguiente manera:
 ```
 Api/
 ├── Domain/                         # Capa de Dominio (Sin dependencias externas)
-│   ├── Common/                     # Clases base (Entity, ValueObject, DomainEvent)
-│   ├── Entities/                   # Entidades de dominio (ej. Product.cs, Usuario.cs)
-│   ├── ValueObjects/               # Objetos de valor inmutables (ej. Money.cs, Email.cs)
+│   ├── Common/                     # Clases base (Entity, DomainEvent)
+│   ├── Entities/                   # Entidades de dominio (ej. Usuario.cs)
+│   ├── ValueObjects/               # Objetos de valor con Vogen (ej. Email.cs)
 │   └── Exceptions/                 # Excepciones específicas de dominio
 │
 ├── Application/                    # Capa de Aplicación (Lógica de Casos de Uso)
@@ -45,23 +45,24 @@ Api/
 │   │   ├── Behaviours/             # MediatR Pipeline Behaviours (Validación, Logging)
 │   │   └── Interfaces/             # Contratos/Interfaces (ej. IApplicationDbContext.cs)
 │   └── Features/                   # Rebanadas Verticales agrupadas por Agregado/Entidad
-│       └── Products/               # Grupo de características para Productos
-│           ├── CreateProduct/      # Caso de uso: Crear Producto
-│           │   ├── CreateProduct.cs   # Contiene Command, Handler, Validator y Response
-│           ├── GetProduct/         # Caso de uso: Obtener Producto por ID
-│           │   └── GetProduct.cs
-│           └── GetProducts/        # Caso de uso: Listar Productos
-│               └── GetProducts.cs
+│       └── Usuarios/               # Grupo de características para Usuarios
+│           ├── CreateUsuario/      # Caso de uso: Crear Usuario
+│           │   └── CreateUsuario.cs
+│           ├── GetUsuario/         # Caso de uso: Obtener Usuario por ID
+│           │   └── GetUsuario.cs
+│           └── GetUsuarios/        # Caso de uso: Listar Usuarios
+│               └── GetUsuarios.cs
 │
 ├── Infrastructure/                 # Capa de Infraestructura (Implementaciones Externas)
 │   └── Data/                       # Acceso a Datos (EF Core)
 │       ├── ApplicationDbContext.cs # Contexto de BD
+│       ├── ApplicationDbContextSeed.cs # Semilla de base de datos con Bogus
 │       ├── Configurations/         # Mapeos de EF Core (IEntityTypeConfiguration)
 │       └── Migrations/             # Migraciones generadas por EF Core
 │
 ├── Controllers/                    # Capa de Presentación (Controladores de la API)
 │   ├── ApiControllerBase.cs        # Controlador base con MediatR inyectado
-│   └── ProductsController.cs       # Endpoints expuestos para Productos
+│   └── UsuariosController.cs       # Endpoints expuestos para Usuarios
 │
 └── Program.cs                      # Configuración de servicios y pipeline de middleware
 ```
@@ -96,15 +97,15 @@ graph TD
 
 ### Capa de Dominio (Domain)
 Define tus clases de negocio puras.
-- **Entidades:** Tienen identidad (un ID) y encapsulan su propio estado y comportamiento (evitar entidades anémicas).
-- **Objetos de Valor:** No tienen identidad, son inmutables y se comparan por sus valores (ej. `Money`, `Address`).
+- **Entidades:** Tienen identidad (un ID) y encapsulan su propio estado y comportamiento (evitar entidades anémicas). No contienen objetos de valor manuales ni heredan de ellos.
+- **Objetos de Valor:** En lugar de heredar de una clase base común y escribir código repetitivo, son representados usando la librería **Vogen** (Source Generator). Esto garantiza tipos fuertemente tipados, inmutabilidad nativa, prevención de estados vacíos o inválidos (vía constructores restringidos) y mejor rendimiento mediante tipos de valor (`struct` parciales).
 
 ### Capa de Aplicación (Application)
 Agrupa las Features en subcarpetas dentro de `Application/Features/`.
-Para mantener la simplicidad y reducir el número de archivos en el explorador de soluciones, se recomienda agrupar los componentes de una feature de lectura/escritura pequeña en un solo archivo C# (por ejemplo, `CreateProduct.cs` que encapsula la clase `CreateProductCommand`, `CreateProductCommandHandler`, `CreateProductCommandValidator` y `CreateProductResponse`).
+Para mantener la simplicidad y reducir el número de archivos en el explorador de soluciones, se recomienda agrupar los componentes de una feature de lectura/escritura pequeña en un solo archivo C# (por ejemplo, `CreateUsuario.cs` que encapsula la clase `CreateUsuarioCommand`, `CreateUsuarioCommandHandler`, `CreateUsuarioCommandValidator` y `CreateUsuarioResponse`).
 
 ### Capa de Infraestructura (Infrastructure)
-Aquí se implementa `ApplicationDbContext` heredando de `DbContext`. Utiliza las configuraciones fluidas (`IEntityTypeConfiguration<T>`) para mapear las entidades de Dominio a la Base de Datos, incluyendo cómo persistir los objetos de valor (ej. usando `OwnsOne` o convertidores de valor en EF Core).
+Aquí se implementa `ApplicationDbContext` heredando de `DbContext`. Utiliza las configuraciones fluidas (`IEntityTypeConfiguration<T>`) para mapear las entidades de Dominio a la Base de Datos. Para persistir los objetos de valor de Vogen, se configuran las conversiones de manera limpia mediante los **Value Converters** generados automáticamente por Vogen (ej. `.HasConversion<Email.EfCoreValueConverter>()`), evitando la necesidad de mapear objetos anidados complejos (`OwnsOne`).
 
 ### Capa de Presentación (API)
 Los controladores deben ser delgados (thin controllers). Su único trabajo es aceptar la petición, enviar el Command o Query a través de MediatR y retornar el resultado correspondiente (por ejemplo: `Ok`, `Created`, `NoContent`, `BadRequest`).
@@ -113,21 +114,22 @@ Los controladores deben ser delgados (thin controllers). Su único trabajo es ac
 
 ## 5. Cómo Crear una Nueva Feature (Paso a Paso)
 
-Si necesitas agregar una nueva funcionalidad (por ejemplo: "Actualizar Producto"):
+Si necesitas agregar una nueva funcionalidad (por ejemplo: "Actualizar Usuario"):
 
-1. **Crear la carpeta:** En `Application/Features/Products/`, crea una subcarpeta llamada `UpdateProduct`.
-2. **Crear la Feature:** Agrega un archivo `UpdateProduct.cs`.
-3. **Definir el Command/Query:** Define el record `UpdateProductCommand` con las propiedades requeridas para actualizar el producto.
-4. **Definir el Validador:** Crea una clase `UpdateProductValidator` heredando de `AbstractValidator<UpdateProductCommand>`.
-5. **Definir el Handler:** Crea la clase `UpdateProductCommandHandler` que implemente `IRequestHandler<UpdateProductCommand, Result>`. Aquí inyectarás el `IApplicationDbContext` para interactuar con la base de datos, buscar la entidad de dominio, ejecutar los métodos de negocio de la entidad y guardar los cambios.
-6. **Exponer el Endpoint:** En `Controllers/ProductsController.cs`, agrega un método HTTP PUT que reciba el ID y el Command, envíe el Command a MediatR y devuelva la respuesta apropiada.
+1. **Crear la carpeta:** En `Application/Features/Usuarios/`, crea una subcarpeta llamada `UpdateUsuario`.
+2. **Crear la Feature:** Agrega un archivo `UpdateUsuario.cs`.
+3. **Definir el Command/Query:** Define el record `UpdateUsuarioCommand` con las propiedades requeridas para actualizar el usuario.
+4. **Definir el Validador:** Crea una clase `UpdateUsuarioValidator` heredando de `AbstractValidator<UpdateUsuarioCommand>`.
+5. **Definir el Handler:** Crea la clase `UpdateUsuarioCommandHandler` que implemente `IRequestHandler<UpdateUsuarioCommand, Result>`. Aquí inyectarás el `IApplicationDbContext` para interactuar con la base de datos, buscar la entidad de dominio, ejecutar los métodos de negocio de la entidad y guardar los cambios.
+6. **Exponer el Endpoint:** En `Controllers/UsuariosController.cs`, agrega un método HTTP PUT que reciba el ID y el Command, envíe el Command a MediatR y devuelva la respuesta apropiada.
 
 ---
 
 ## 6. Soluciones Implementadas
 
 ### Entidades y Objetos de Valor
-- **Producto ([Product.cs](file:///C:/Users/JOEL%20BARRERA/Desktop/Tarea2%20Servidores/Api/Domain/Entities/Product.cs)):** Entidad que representa los productos. Utiliza el Value Object `Money` para la gestión de su precio.
-- **Usuario ([Usuario.cs](file:///C:/Users/JOEL%20BARRERA/Desktop/Tarea2%20Servidores/Api/Domain/Entities/Usuario.cs)):** Entidad que representa a los usuarios del sistema. Campos: `Id`, `Nombre`, `Apellido` y `Email`. Utiliza el Value Object `Email` para su respectivo campo de correo.
-- **Dinero ([Money.cs](file:///C:/Users/JOEL%20BARRERA/Desktop/Tarea2%20Servidores/Api/Domain/ValueObjects/Money.cs)):** Objeto de valor que asocia una cantidad numérica con su tipo de divisa (ej. USD, MXN).
-- **Email ([Email.cs](file:///C:/Users/JOEL%20BARRERA/Desktop/Tarea2%20Servidores/Api/Domain/ValueObjects/Email.cs)):** Objeto de valor que encapsula la validación sintáctica de direcciones de correo electrónico bajo expresiones regulares y normalización.
+- **Usuario ([Usuario.cs](file:///C:/Users/JOEL%20BARRERA/Desktop/Tarea2%20Servidores/Api/Domain/Entities/Usuario.cs)):** Entidad que representa a los usuarios del sistema. Campos: `Id`, `Nombre`, `Apellido` y `Email`. Utiliza el objeto de valor de Vogen `Email`.
+- **Email ([Email.cs](file:///C:/Users/JOEL%20BARRERA/Desktop/Tarea2%20Servidores/Api/Domain/ValueObjects/Email.cs)):** Objeto de valor generado por Vogen que encapsula la validación sintáctica y normalización de correos electrónicos.
+
+### Semillero de Base de Datos (Seeds)
+- **Generación automática ([ApplicationDbContextSeed.cs](file:///C:/Users/JOEL%20BARRERA/Desktop/Tarea2%20Servidores/Api/Infrastructure/Data/ApplicationDbContextSeed.cs)):** Implementa la inicialización de registros utilizando la librería **Bogus** con localización en español ("es"). Genera automáticamente 10 usuarios ficticios de forma segura contra colisiones de índices únicos (correos electrónicos) si la base de datos se encuentra vacía al arrancar la aplicación.

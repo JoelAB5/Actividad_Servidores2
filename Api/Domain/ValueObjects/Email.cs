@@ -1,46 +1,32 @@
 using System.Text.RegularExpressions;
-using Api.Domain.Common;
+using Vogen;
 
 namespace Api.Domain.ValueObjects;
 
-public class Email : ValueObject
+[ValueObject(typeof(string), conversions: Conversions.EfCoreValueConverter)]
+public readonly partial struct Email
 {
     private static readonly Regex EmailRegex = new(
         @"^[^@\s]+@[^@\s]+\.[^@\s]+$",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-    public string Value { get; }
-
-    private Email() // Requerido por EF Core
+    private static string NormalizeInput(string input)
     {
-        Value = string.Empty;
+        return input.Trim().ToLowerInvariant();
     }
 
-    public Email(string value)
+    private static Validation Validate(string input)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        if (string.IsNullOrWhiteSpace(input))
         {
-            throw new ArgumentException("El correo electrónico no puede estar vacío.", nameof(value));
+            return Validation.Invalid("El correo electrónico no puede estar vacío.");
         }
 
-        var normalizedValue = value.Trim().ToLowerInvariant();
-
-        if (!EmailRegex.IsMatch(normalizedValue))
+        if (!EmailRegex.IsMatch(input))
         {
-            throw new ArgumentException("El formato del correo electrónico no es válido.", nameof(value));
+            return Validation.Invalid("El formato del correo electrónico no es válido.");
         }
 
-        Value = normalizedValue;
+        return Validation.Ok;
     }
-
-    protected override IEnumerable<object> GetEqualityComponents()
-    {
-        yield return Value;
-    }
-
-    public override string ToString() => Value;
-
-    // Conversión implícita/explícita para conveniencia
-    public static implicit operator string(Email email) => email.Value;
-    public static explicit operator Email(string email) => new(email);
 }
