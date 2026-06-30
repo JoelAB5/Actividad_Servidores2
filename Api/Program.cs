@@ -6,8 +6,19 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? builder.Configuration.GetConnectionString("bd");
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=app.db"));
+{
+    if (connectionString is null)
+    {
+        options.UseSqlite("Data Source=app.db");
+        return;
+    }
+
+    options.UseSqlServer(connectionString);
+});
 
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
@@ -45,3 +56,6 @@ app.MapControllers();
 
 app.Run();
 
+public partial class Program
+{
+}

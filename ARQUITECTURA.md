@@ -43,6 +43,7 @@ Api/
 |   |   `-- Behaviours/
 |   `-- Features/
 |       `-- Usuario/
+|           |-- ObtenerUsuario.cs
 |           |-- ObtenerUsuarios.cs
 |           `-- RegistrarUsuario.cs
 |-- Domain/
@@ -58,6 +59,17 @@ Api/
 |-- Controllers/
 |-- Program.cs
 `-- WeatherForecast.cs
+Api.Tests/
+|-- Contracts/
+|-- Factories/
+|-- Infrastructure/
+|-- IntegrationTestBase.cs
+|-- ObtenerUsuarioTests.cs
+|-- ObtenerUsuariosTests.cs
+|-- RegistrarUsuarioTests.cs
+`-- UsuarioFeaturesTests.cs
+Api.Tests.AppHost/
+`-- AppHost.cs
 ```
 
 ---
@@ -110,6 +122,7 @@ Las features viven en `Application/Features`. Cada caso de uso debe mantenerse a
 ### Usuarios
 
 - `ObtenerUsuarios.cs`: lista usuarios con paginacion, valida pagina y tamano de pagina, y retorna `PaginatedList<UsuarioDto>`.
+- `ObtenerUsuario.cs`: obtiene un usuario por identificador, valida el id y retorna `UsuarioDto` o `404`.
 - `RegistrarUsuario.cs`: registra un usuario, valida nombre, apellido y correo, evita correos duplicados, y retorna `UsuarioDto`.
 
 ### Dominio
@@ -122,6 +135,17 @@ Las features viven en `Application/Features`. Cada caso de uso debe mantenerse a
 - `ApplicationDbContext`: contexto EF Core con `DbSet<Usuario>`.
 - `UsuarioConfiguration`: mapeo de la entidad `Usuario`, conversion de `Email` e indice unico para correo.
 - `ApplicationDbContextSeed`: genera usuarios iniciales con Bogus cuando la base de datos esta vacia.
+
+### Pruebas funcionales
+
+- `Api.Tests`: proyecto NUnit con MVC Testing y Shouldly. Las pruebas llaman a la API por HTTP, atraviesan controller, MediatR, validadores, handlers y EF Core.
+- `IntegrationTestBase`: contiene la configuracion base compartida de los tests, cliente HTTP y recreacion de base de datos.
+- `Infrastructure`: contiene `ApiWebApplicationFactory`, que configura MVC Testing y reemplaza la base de datos.
+- `Factories`: contiene factories con Bogus para crear datos fake aislados por prueba.
+- `Contracts`: contiene requests y responses usados por las pruebas funcionales.
+- Los tests se separan por tipo de feature: comandos en `RegistrarUsuarioTests`, queries en `ObtenerUsuariosTests` y flujo integrado en `UsuarioFeaturesTests`.
+- Los tests incluyen edge cases de validacion, duplicados, limites de paginacion y paginas sin registros.
+- `Api.Tests.AppHost`: AppHost separado para levantar una base SQL Server efimera de pruebas cuando se necesite validar contra infraestructura Aspire.
 
 ---
 
