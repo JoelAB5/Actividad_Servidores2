@@ -18,7 +18,7 @@ public class CustomExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
-        _logger.LogError(exception, "Ocurrió una excepción no controlada: {Message}", exception.Message);
+        _logger.LogError(exception, "Ocurrio una excepcion no controlada: {Message}", exception.Message);
 
         var problemDetails = new ProblemDetails();
 
@@ -27,8 +27,8 @@ public class CustomExceptionHandler : IExceptionHandler
             case ValidationException validationException:
                 httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
                 problemDetails.Status = StatusCodes.Status400BadRequest;
-                problemDetails.Title = "Errores de validación";
-                problemDetails.Detail = "Uno o más errores de validación ocurrieron.";
+                problemDetails.Title = "Errores de validacion";
+                problemDetails.Detail = "Uno o mas errores de validacion ocurrieron.";
                 problemDetails.Extensions["errors"] = validationException.Errors
                     .GroupBy(e => e.PropertyName)
                     .ToDictionary(
@@ -41,7 +41,7 @@ public class CustomExceptionHandler : IExceptionHandler
                 httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
                 problemDetails.Status = StatusCodes.Status500InternalServerError;
                 problemDetails.Title = "Error interno del servidor";
-                problemDetails.Detail = "Ocurrió un error inesperado al procesar su solicitud.";
+                problemDetails.Detail = "Ocurrio un error inesperado al procesar su solicitud.";
                 break;
         }
 

@@ -9,11 +9,10 @@ public class Usuario : Entity
     public string Apellido { get; private set; }
     public Email Email { get; private set; }
 
-    private Usuario() // Para EF Core
+    private Usuario()
     {
         Nombre = string.Empty;
         Apellido = string.Empty;
-        // Dejamos que Email se inicialice por defecto sin usar la palabra clave 'default'
     }
 
     public Usuario(string nombre, string apellido, Email email)

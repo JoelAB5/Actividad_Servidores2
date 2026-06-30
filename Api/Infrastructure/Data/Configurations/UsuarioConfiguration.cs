@@ -9,25 +9,23 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
 {
     public void Configure(EntityTypeBuilder<Usuario> builder)
     {
-        builder.HasKey(u => u.Id);
+        builder.HasKey(usuario => usuario.Id);
 
-        builder.Property(u => u.Nombre)
+        builder.Property(usuario => usuario.Nombre)
             .IsRequired()
             .HasMaxLength(100);
 
-        builder.Property(u => u.Apellido)
+        builder.Property(usuario => usuario.Apellido)
             .IsRequired()
             .HasMaxLength(100);
 
-        // Mapeo directo usando el Value Converter generado por Vogen para Email
-        builder.Property(u => u.Email)
+        builder.Property(usuario => usuario.Email)
             .HasConversion<Email.EfCoreValueConverter>()
             .HasColumnName("Email")
             .HasMaxLength(256)
             .IsRequired();
 
-        // Configurar índice único para el correo
-        builder.HasIndex(u => u.Email)
+        builder.HasIndex(usuario => usuario.Email)
             .IsUnique();
     }
 }

@@ -1,11 +1,10 @@
 using System.Reflection;
-using Api.Application.Common.Interfaces;
 using Api.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Api.Infrastructure.Data;
 
-public class ApplicationDbContext : DbContext, IApplicationDbContext
+public class ApplicationDbContext : DbContext
 {
     public DbSet<Usuario> Usuarios => Set<Usuario>();
 
@@ -17,7 +16,6 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     {
         base.OnModelCreating(modelBuilder);
         
-        // Aplica todas las configuraciones que implementan IEntityTypeConfiguration en este ensamblado
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
     }
 }

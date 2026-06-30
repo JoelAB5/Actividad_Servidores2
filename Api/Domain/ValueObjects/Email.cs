@@ -19,12 +19,12 @@ public readonly partial struct Email
     {
         if (string.IsNullOrWhiteSpace(input))
         {
-            return Validation.Invalid("El correo electrónico no puede estar vacío.");
+            return Validation.Invalid("El correo electronico no puede estar vacio.");
         }
 
         if (!EmailRegex.IsMatch(input))
         {
-            return Validation.Invalid("El formato del correo electrónico no es válido.");
+            return Validation.Invalid("El formato del correo electronico no es valido.");
         }
 
         return Validation.Ok;

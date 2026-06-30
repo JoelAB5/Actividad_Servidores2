@@ -1,6 +1,17 @@
 @Api_HostAddress = http://localhost:5062
 
-GET {{Api_HostAddress}}/weatherforecast/
+GET {{Api_HostAddress}}/api/usuarios?pagina=1&tamanoPagina=10
 Accept: application/json
+
+###
+
+POST {{Api_HostAddress}}/api/usuarios
+Content-Type: application/json
+
+{
+  "nombre": "Joel",
+  "apellido": "Barrera",
+  "email": "joel.barrera@example.com"
+}
 
 ###

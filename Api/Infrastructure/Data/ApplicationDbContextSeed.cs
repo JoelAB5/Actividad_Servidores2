@@ -9,10 +9,7 @@ public static class ApplicationDbContextSeed
 {
     public static async Task SeedAsync(ApplicationDbContext context)
     {
-        // Si hay migraciones pendientes, las aplica (opcional)
-        // await context.Database.MigrateAsync();
 
-        // Seed de Usuarios
         if (!await context.Usuarios.AnyAsync())
         {
             var emailList = new HashSet<string>();
