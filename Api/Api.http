@@ -20,3 +20,19 @@ Content-Type: application/json
 }
 
 ###
+
+PUT {{Api_HostAddress}}/api/usuarios/00000000-0000-0000-0000-000000000000
+Content-Type: application/json
+
+{
+  "nombre": "Joel Actualizado",
+  "apellido": "Barrera",
+  "email": "joel.actualizado@example.com"
+}
+
+###
+
+DELETE {{Api_HostAddress}}/api/usuarios/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+###

@@ -8,6 +8,8 @@ public class Usuario : Entity
     public string Nombre { get; private set; }
     public string Apellido { get; private set; }
     public Email Email { get; private set; }
+    public bool IsDeleted { get; private set; }
+    public DateTimeOffset? DeletedAt { get; private set; }
 
     private Usuario()
     {
@@ -43,5 +45,11 @@ public class Usuario : Entity
     public void UpdateEmail(Email email)
     {
         Email = email;
+    }
+
+    public void SoftDelete()
+    {
+        IsDeleted = true;
+        DeletedAt = DateTimeOffset.UtcNow;
     }
 }

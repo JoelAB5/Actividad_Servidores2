@@ -25,7 +25,14 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
             .HasMaxLength(256)
             .IsRequired();
 
+        builder.Property(usuario => usuario.IsDeleted)
+            .IsRequired();
+
+        builder.Property(usuario => usuario.DeletedAt);
+
         builder.HasIndex(usuario => usuario.Email)
             .IsUnique();
+
+        builder.HasQueryFilter(usuario => !usuario.IsDeleted);
     }
 }

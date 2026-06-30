@@ -43,6 +43,8 @@ Api/
 |   |   `-- Behaviours/
 |   `-- Features/
 |       `-- Usuario/
+|           |-- ActualizarUsuario.cs
+|           |-- EliminarUsuario.cs
 |           |-- ObtenerUsuario.cs
 |           |-- ObtenerUsuarios.cs
 |           `-- RegistrarUsuario.cs
@@ -63,6 +65,8 @@ Api.Tests/
 |-- Contracts/
 |-- Factories/
 |-- Infrastructure/
+|-- ActualizarUsuarioTests.cs
+|-- EliminarUsuarioTests.cs
 |-- IntegrationTestBase.cs
 |-- ObtenerUsuarioTests.cs
 |-- ObtenerUsuariosTests.cs
@@ -124,16 +128,18 @@ Las features viven en `Application/Features`. Cada caso de uso debe mantenerse a
 - `ObtenerUsuarios.cs`: lista usuarios con paginacion, valida pagina y tamano de pagina, y retorna `PaginatedList<UsuarioDto>`.
 - `ObtenerUsuario.cs`: obtiene un usuario por identificador, valida el id y retorna `UsuarioDto` o `404`.
 - `RegistrarUsuario.cs`: registra un usuario, valida nombre, apellido y correo, evita correos duplicados, y retorna `UsuarioDto`.
+- `ActualizarUsuario.cs`: actualiza nombre, apellido y correo de un usuario existente, valida entrada, evita correos duplicados y retorna `UsuarioDto`.
+- `EliminarUsuario.cs`: elimina usuarios mediante soft delete, valida el id y retorna `204` o `404`.
 
 ### Dominio
 
-- `Usuario`: entidad con `Id`, `Nombre`, `Apellido` y `Email`.
+- `Usuario`: entidad con `Id`, `Nombre`, `Apellido`, `Email`, `IsDeleted` y `DeletedAt`. Expone comportamiento para actualizar datos y aplicar soft delete.
 - `Email`: objeto de valor Vogen que normaliza y valida correos electronicos.
 
 ### Datos
 
 - `ApplicationDbContext`: contexto EF Core con `DbSet<Usuario>`.
-- `UsuarioConfiguration`: mapeo de la entidad `Usuario`, conversion de `Email` e indice unico para correo.
+- `UsuarioConfiguration`: mapeo de la entidad `Usuario`, conversion de `Email`, indice unico para correo y filtro global para ocultar registros con soft delete.
 - `ApplicationDbContextSeed`: genera usuarios iniciales con Bogus cuando la base de datos esta vacia.
 
 ### Pruebas funcionales
@@ -143,8 +149,8 @@ Las features viven en `Application/Features`. Cada caso de uso debe mantenerse a
 - `Infrastructure`: contiene `ApiWebApplicationFactory`, que configura MVC Testing y reemplaza la base de datos.
 - `Factories`: contiene factories con Bogus para crear datos fake aislados por prueba.
 - `Contracts`: contiene requests y responses usados por las pruebas funcionales.
-- Los tests se separan por tipo de feature: comandos en `RegistrarUsuarioTests`, queries en `ObtenerUsuariosTests` y flujo integrado en `UsuarioFeaturesTests`.
-- Los tests incluyen edge cases de validacion, duplicados, limites de paginacion y paginas sin registros.
+- Los tests se separan por tipo de feature: comandos en `RegistrarUsuarioTests`, `ActualizarUsuarioTests` y `EliminarUsuarioTests`; queries en `ObtenerUsuariosTests` y `ObtenerUsuarioTests`; flujo integrado en `UsuarioFeaturesTests`.
+- Los tests incluyen edge cases de validacion, duplicados, limites de paginacion, paginas sin registros, usuarios inexistentes y comportamiento de soft delete.
 - `Api.Tests.AppHost`: AppHost separado para levantar una base SQL Server efimera de pruebas cuando se necesite validar contra infraestructura Aspire.
 
 ---

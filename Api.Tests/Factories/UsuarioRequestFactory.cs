@@ -23,6 +23,22 @@ public static class UsuarioRequestFactory
         };
     }
 
+    public static ActualizarUsuarioRequest CrearActualizacionValida()
+    {
+        return new ActualizarUsuarioRequest(
+            Faker.Name.FirstName(),
+            Faker.Name.LastName(),
+            Faker.Internet.Email().ToLowerInvariant());
+    }
+
+    public static ActualizarUsuarioRequest CrearActualizacionValida(string email)
+    {
+        return CrearActualizacionValida() with
+        {
+            Email = email
+        };
+    }
+
     public static RegistrarUsuarioRequest CrearRegistroConEmailInvalido()
     {
         return CrearRegistroValido() with
@@ -76,6 +92,38 @@ public static class UsuarioRequestFactory
         return CrearRegistroValido() with
         {
             Apellido = new string('B', 101)
+        };
+    }
+
+    public static ActualizarUsuarioRequest CrearActualizacionConEmailInvalido()
+    {
+        return CrearActualizacionValida() with
+        {
+            Email = "correo-invalido"
+        };
+    }
+
+    public static ActualizarUsuarioRequest CrearActualizacionConNombreVacio()
+    {
+        return CrearActualizacionValida() with
+        {
+            Nombre = string.Empty
+        };
+    }
+
+    public static ActualizarUsuarioRequest CrearActualizacionConApellidoVacio()
+    {
+        return CrearActualizacionValida() with
+        {
+            Apellido = string.Empty
+        };
+    }
+
+    public static ActualizarUsuarioRequest CrearActualizacionConNombreLargo()
+    {
+        return CrearActualizacionValida() with
+        {
+            Nombre = new string('A', 101)
         };
     }
 
