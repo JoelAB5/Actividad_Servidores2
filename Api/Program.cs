@@ -25,6 +25,8 @@ builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssembly(typeof(Program).Assembly);
+    cfg.AddOpenBehavior(typeof(LoggingBehaviour<,>));
+    cfg.AddOpenBehavior(typeof(TimerBehaviour<,>));
     cfg.AddOpenBehavior(typeof(ValidationBehaviour<,>));
 });
 
@@ -39,7 +41,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    await context.Database.EnsureCreatedAsync();
+    await ApplicationDbContextSchema.EnsureAsync(context);
     await ApplicationDbContextSeed.SeedAsync(context);
 }
 

@@ -56,6 +56,7 @@ Api/
 |   |-- Data/
 |   |   |-- Configurations/
 |   |   |-- ApplicationDbContext.cs
+|   |   |-- ApplicationDbContextSchema.cs
 |   |   `-- ApplicationDbContextSeed.cs
 |   `-- Exceptions/
 |-- Controllers/
@@ -84,7 +85,9 @@ Api.Tests.AppHost/
 graph TD
     Client[Cliente HTTP] --> Ctrl[Controller de la Feature]
     Ctrl --> Med[MediatR]
-    Med --> Val[FluentValidation Pipeline]
+    Med --> Log[Logging Behaviour]
+    Log --> Timer[Timer Behaviour]
+    Timer --> Val[FluentValidation Pipeline]
     Val --> Handler[Handler]
     Handler --> DB[ApplicationDbContext / SQLite]
     Handler --> Dom[Domain Entities / Value Objects]
@@ -115,6 +118,8 @@ Las entidades encapsulan estado y comportamiento de negocio. Los objetos de valo
 
 Las features viven en `Application/Features`. Cada caso de uso debe mantenerse autocontenido en un archivo C# cuando sea razonable. Los controladores deben ser delgados y delegar la logica a MediatR. Los handlers usan `ApplicationDbContext` directamente para consultar o modificar datos.
 
+Los comportamientos transversales viven en `Application/Common/Behaviours` y se ejecutan mediante el pipeline de MediatR. El orden actual es logging, medicion de tiempo, validacion y handler.
+
 ### Infrastructure
 
 `ApplicationDbContext` hereda de `DbContext` y usa configuraciones de EF Core en `Infrastructure/Data/Configurations`. Los objetos de valor de Vogen se persisten mediante converters generados, por ejemplo `Email.EfCoreValueConverter`.
@@ -131,6 +136,12 @@ Las features viven en `Application/Features`. Cada caso de uso debe mantenerse a
 - `ActualizarUsuario.cs`: actualiza nombre, apellido y correo de un usuario existente, valida entrada, evita correos duplicados y retorna `UsuarioDto`.
 - `EliminarUsuario.cs`: elimina usuarios mediante soft delete, valida el id y retorna `204` o `404`.
 
+### Behaviours
+
+- `LoggingBehaviour.cs`: registra inicio, finalizacion correcta y errores de cada request de MediatR.
+- `TimerBehaviour.cs`: mide y registra el tiempo de ejecucion de cada request de MediatR.
+- `ValidationBehaviour.cs`: ejecuta FluentValidation antes de llegar al handler.
+
 ### Dominio
 
 - `Usuario`: entidad con `Id`, `Nombre`, `Apellido`, `Email`, `IsDeleted` y `DeletedAt`. Expone comportamiento para actualizar datos y aplicar soft delete.
@@ -139,6 +150,7 @@ Las features viven en `Application/Features`. Cada caso de uso debe mantenerse a
 ### Datos
 
 - `ApplicationDbContext`: contexto EF Core con `DbSet<Usuario>`.
+- `ApplicationDbContextSchema`: asegura la existencia de la base y agrega columnas nuevas requeridas por el modelo cuando una base persistente ya existia antes del cambio.
 - `UsuarioConfiguration`: mapeo de la entidad `Usuario`, conversion de `Email`, indice unico para correo y filtro global para ocultar registros con soft delete.
 - `ApplicationDbContextSeed`: genera usuarios iniciales con Bogus cuando la base de datos esta vacia.
 
